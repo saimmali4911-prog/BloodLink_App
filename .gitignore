@@ -1,0 +1,34 @@
+# ── Dependencies ──────────────────────────────────────────────
+node_modules/
+
+# ── Build output ──────────────────────────────────────────────
+dist/
+web-build/
+coverage/
+ios/
+android/
+
+# ── Environment / secrets ─────────────────────────────────────
+.env
+.env.local
+.env.*.local
+*.local
+# Keep the key-free templates tracked so contributors have a starting point.
+!.env.example
+!**/.env.example
+
+# ── Editor / OS ───────────────────────────────────────────────
+.DS_Store
+*.log
+
+# ── Expo ──────────────────────────────────────────────────────
+.expo/
+expo-env.d.ts
+
+# ── Archive artifacts (never commit zips) ─────────────────────
+*.zip
+backup.zip
+frontend.zip
+mobile.zip
+mobile-frontend.zip
+backend.zip
