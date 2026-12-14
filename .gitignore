@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+.expo/
+.venv/
+__pycache__/
+android/.gradle/
+android/app/build/
+.idea/

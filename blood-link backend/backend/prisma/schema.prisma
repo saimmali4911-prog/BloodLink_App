@@ -1,0 +1,243 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  DONOR
+  RECIPIENT
+  ADMIN
+}
+
+enum BloodGroup {
+  A_POS
+  A_NEG
+  B_POS
+  B_NEG
+  AB_POS
+  AB_NEG
+  O_POS
+  O_NEG
+}
+
+enum ReportStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum Urgency {
+  NORMAL
+  URGENT
+}
+
+enum RequestStatus {
+  OPEN
+  FULFILLED
+  CLOSED
+  EXPIRED
+}
+
+enum ResponseStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  DONATION_CONFIRMED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String?  @unique
+  phone        String   @unique
+  passwordHash String
+  role         Role
+  isActive     Boolean  @default(true)
+  fcmToken     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  donorProfile       DonorProfile?
+  reports            Report[]        @relation("DonorReports")
+  reviewedReports    Report[]        @relation("ReviewedReports")
+  bloodRequests      BloodRequest[]  @relation("RecipientRequests")
+  donorResponses     DonorResponse[]
+  donationsAsDonor   Donation[]      @relation("DonorDonations")
+  confirmedDonations Donation[]      @relation("ConfirmedDonations")
+  reviewsGiven       Review[]        @relation("ReviewsGiven")
+  reviewsReceived    Review[]        @relation("ReviewsReceived")
+  badges             Badge[]
+  notifications      Notification[]
+  auditLogs          AuditLog[]      @relation("ActorAuditLogs")
+}
+
+model DonorProfile {
+  id               String     @id @default(uuid())
+  userId           String     @unique
+  city             String
+  bloodGroup       BloodGroup
+  lastDonationDate DateTime?
+  isAvailable      Boolean    @default(true)
+  isVerified       Boolean    @default(false)
+  level            Int        @default(1)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([city])
+  @@index([bloodGroup])
+  @@index([city, bloodGroup])
+}
+
+model Report {
+  id               String       @id @default(uuid())
+  donorId          String
+  filePath         String
+  mimeType         String?
+  statedBloodGroup BloodGroup
+  ocrExtractedText String?
+  status           ReportStatus @default(PENDING)
+  rejectionReason  String?
+  reviewedById     String?
+  reviewedAt       DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  donor      User  @relation("DonorReports", fields: [donorId], references: [id], onDelete: Cascade)
+  reviewedBy User? @relation("ReviewedReports", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([donorId])
+  @@index([status])
+  @@index([reviewedById])
+}
+
+model BloodRequest {
+  id          String        @id @default(uuid())
+  recipientId String
+  city        String
+  hospital    String
+  bloodGroup  BloodGroup
+  unitsNeeded Int
+  requiredAt  DateTime
+  urgency     Urgency       @default(NORMAL)
+  note        String?
+  status      RequestStatus @default(OPEN)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  recipient User            @relation("RecipientRequests", fields: [recipientId], references: [id], onDelete: Cascade)
+  responses DonorResponse[]
+  donations Donation[]
+
+  @@index([recipientId])
+  @@index([city])
+  @@index([bloodGroup])
+  @@index([city, bloodGroup])
+  @@index([status])
+}
+
+model DonorResponse {
+  id          String         @id @default(uuid())
+  requestId   String
+  donorId     String
+  status      ResponseStatus @default(PENDING)
+  respondedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  request  BloodRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  donor    User         @relation(fields: [donorId], references: [id], onDelete: Cascade)
+  donation Donation?
+
+  @@unique([requestId, donorId])
+  @@index([donorId])
+  @@index([status])
+}
+
+model Donation {
+  id            String   @id @default(uuid())
+  requestId     String
+  donorId       String
+  responseId    String?  @unique
+  confirmedById String
+  units         Int      @default(1)
+  donatedAt     DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  request     BloodRequest   @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  donor       User           @relation("DonorDonations", fields: [donorId], references: [id], onDelete: Cascade)
+  response    DonorResponse? @relation(fields: [responseId], references: [id], onDelete: SetNull)
+  confirmedBy User           @relation("ConfirmedDonations", fields: [confirmedById], references: [id], onDelete: Restrict)
+  reviews     Review[]
+
+  @@unique([requestId, donorId])
+  @@index([requestId])
+  @@index([donorId])
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  donationId String
+  reviewerId String
+  revieweeId String
+  rating     Int
+  comment    String?
+  createdAt  DateTime @default(now())
+
+  donation Donation @relation(fields: [donationId], references: [id], onDelete: Cascade)
+  reviewer User     @relation("ReviewsGiven", fields: [reviewerId], references: [id], onDelete: Cascade)
+  reviewee User     @relation("ReviewsReceived", fields: [revieweeId], references: [id], onDelete: Cascade)
+
+  @@unique([donationId, reviewerId])
+  @@index([revieweeId])
+}
+
+model Badge {
+  id          String   @id @default(uuid())
+  userId      String
+  code        String
+  name        String
+  description String?
+  awardedAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, code])
+  @@index([userId])
+}
+
+model Notification {
+  id          String   @id @default(uuid())
+  userId      String
+  title       String
+  body        String
+  type        String
+  referenceId String?
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation("ActorAuditLogs", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
