@@ -5,13 +5,21 @@
     "scheme": "bloodlink",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/icon.png",
     "platforms": ["android"],
     "userInterfaceStyle": "light",
     "android": {
-      "package": "pk.edu.pu.bloodlink"
+      "package": "pk.edu.pu.bloodlink",
+      "adaptiveIcon": {
+        "backgroundColor": "#F9F4F2",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
     },
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
     },
     "plugins": ["expo-router"],
     "experiments": {
