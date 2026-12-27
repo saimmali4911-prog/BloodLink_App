@@ -14,6 +14,7 @@ import { ApiError } from "@/api/client";
 import { normalizePhone, toApiBloodGroup } from "@/api/mappers";
 import { BloodGroupPicker } from "@/components/BloodGroupPicker";
 import { Checkbox } from "@/components/Checkbox";
+import { CityPicker } from "@/components/CityPicker";
 import { PrimaryButton } from "@/components/PrimaryButton";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { TextField } from "@/components/TextField";
@@ -140,25 +141,23 @@ export default function RegisterScreen() {
           <TextField
             ref={phoneRef}
             label="Phone number"
-            placeholder="03XX XXXXXXX"
+            placeholder="03XXXXXXXXX"
             value={form.phone}
-            onChangeText={(v) => setField("phone", v)}
+            onChangeText={(v) => setField("phone", v.replace(/\D/g, "").slice(0, 11))}
             error={errors.phone}
             keyboardType="phone-pad"
             autoComplete="tel"
-            maxLength={12}
+            maxLength={11}
             returnKeyType="next"
             onSubmitEditing={() => cityRef.current?.focus()}
           />
 
-          <TextField
+          <CityPicker
             ref={cityRef}
             label="City"
             value={form.city}
-            onChangeText={(v) => setField("city", v)}
+            onChange={(v) => setField("city", v)}
             error={errors.city}
-            autoCapitalize="words"
-            returnKeyType="done"
           />
 
           <BloodGroupPicker

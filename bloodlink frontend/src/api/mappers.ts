@@ -32,7 +32,7 @@ export function fromApiBloodGroup(group: ApiBloodGroup): BloodGroup {
 }
 
 export function normalizePhone(phone: string): string {
-  return phone.replace(/\s+/g, "").trim();
+  return phone.replace(/[\s-]+/g, "").trim();
 }
 
 export function formatDateTime(iso: string): string {

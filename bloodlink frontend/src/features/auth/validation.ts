@@ -1,6 +1,6 @@
 import type { RegisterErrors, RegisterForm } from "./types";
 
-const PK_PHONE = /^03\d{2}\s?\d{7}$/;
+const PK_PHONE = /^03\d{9}$/;
 
 export function validateRegister(form: RegisterForm): RegisterErrors {
   const errors: RegisterErrors = {};
@@ -8,8 +8,9 @@ export function validateRegister(form: RegisterForm): RegisterErrors {
   if (form.fullName.trim().length < 3) {
     errors.fullName = "Enter your full name";
   }
-  if (!PK_PHONE.test(form.phone.trim())) {
-    errors.phone = "Use the format 03XX XXXXXXX";
+  const digits = form.phone.replace(/\D/g, "");
+  if (!PK_PHONE.test(digits)) {
+    errors.phone = "Enter an 11-digit phone number (03XXXXXXXXX)";
   }
   if (form.city.trim().length < 2) {
     errors.city = "Enter your city";

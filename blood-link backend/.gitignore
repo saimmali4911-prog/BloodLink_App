@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Environment variables & secrets
+.env
+!.env.example
+
+# Build outputs
+dist/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Expo / React Native
+.expo/

@@ -34,8 +34,10 @@ const registerSchema = z
     phone: z
       .string()
       .trim()
-      .min(7, "Phone number must be at least 7 characters")
-      .max(20, "Phone number must be at most 20 characters"),
+      .transform((v) => v.replace(/[\s-]+/g, ""))
+      .refine((v) => /^03\d{9}$/.test(v), {
+        message: "Phone number must be exactly 11 digits (03XXXXXXXXX)",
+      }),
     email: optionalEmailSchema,
     password: z.string().min(8, "Password must be at least 8 characters"),
     role: z.enum(["DONOR", "RECIPIENT"], {
@@ -70,7 +72,12 @@ const registerSchema = z
 
 const loginSchema = z
   .object({
-    phone: z.string().trim().min(1, "Phone cannot be empty").optional(),
+    phone: z
+      .string()
+      .trim()
+      .min(1, "Phone cannot be empty")
+      .transform((v) => v.replace(/[\s-]+/g, ""))
+      .optional(),
     email: z
       .string()
       .trim()
